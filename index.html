@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#2c3e50">
+<title>Paysure</title>
+<link rel="manifest" href="manifest.json">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+
+  body { font-family: 'Poppins', Arial, sans-serif; background: #eef2f5; padding: 15px; margin: 0; }
+  .container { max-width: 480px; margin: auto; background: white; padding: 20px; border-radius: 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.08); position: relative; }
+  
+  /* പ്രൊഫഷണൽ ഹെഡർ */
+  .header { text-align: center; margin-bottom: 18px; position: relative; }
+  .header h1 { color: #2c3e50; margin: 0; font-size: 28px; font-weight: 700; letter-spacing: 1px; }
+  .header p { color: #7f8c8d; margin: 5px 0 0 0; font-size: 13px; font-weight: 400; }
+
+  /* ഇൻസ്റ്റാൾ & റീസെറ്റ് & വോയ്സ് ബട്ടണുകൾ */
+  .top-actions { display: flex; justify-content: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .install-btn, .reset-btn, .voice-btn { display: none; border: none; padding: 8px 13px; border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.1); transition: 0.3s; align-items: center; justify-content: center; gap: 5px; }
+  .install-btn { background: #1abc9c; color: white; box-shadow: 0 4px 10px rgba(26, 188, 156, 0.3); }
+  .install-btn:hover { background: #16a085; }
+  .voice-btn { display: flex; background: #2980b9; color: white; }
+  .voice-btn:hover { background: #2471a3; }
+  .voice-btn.muted { background: #95a5a6; }
+  .reset-btn { background: #e74c3c; color: white; display: flex; }
+  .reset-btn:hover { background: #c0392b; }
+
+  /* ടാബ് ഡിസൈൻ */
+  .tabs { display: flex; margin-bottom: 20px; background: #f1f3f5; border-radius: 10px; padding: 5px; gap: 4px; }
+  .tab { flex: 1; padding: 10px 6px; text-align: center; cursor: pointer; color: #636e72; font-weight: 600; font-size: 12.5px; border-radius: 8px; transition: all 0.3s ease; line-height: 1.3; }
+  .tab.active { background: white; color: #2980b9; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+  
+  .tab-content { display: none; }
+  .tab-content.active { display: block; animation: fadeIn 0.4s; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+  label { display: block; margin: 12px 0 6px; font-weight: 600; font-size: 14px; color: #34495e; }
+  input, select { width: 100%; padding: 12px; font-size: 15px; border: 2px solid #e1e8ed; border-radius: 8px; box-sizing: border-box; transition: border 0.3s; font-family: 'Poppins', Arial, sans-serif; background: white; }
+  input:focus, select:focus { border-color: #2980b9; outline: none; }
+
+  button.action-btn { width: 100%; padding: 15px; margin-top: 20px; background: #2980b9; color: white; border: none; font-size: 16px; font-weight: 600; border-radius: 8px; cursor: pointer; transition: all 0.3s; font-family: 'Poppins', Arial, sans-serif; letter-spacing: 0.5px; }
+  button.action-btn:hover { background: #2471a3; }
+  button.action-btn.matched-ready { background: #16a085; box-shadow: 0 6px 16px rgba(22, 160, 133, 0.35); }
+  button.action-btn.matched-ready:hover { background: #1abc9c; }
+
+  /* റിസൾട്ട് ബോക്സുകൾ */
+  .result { margin-top: 25px; padding: 18px; border-radius: 10px; }
+  .success { background: #e8f8f5; border-left: 6px solid #1abc9c; }
+  .error { background: #fdedec; border-left: 6px solid #e74c3c; }
+  
+  .note-item { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed #d5dbdb; font-size: 15px; color: #2c3e50; }
+  .note-item:last-child { border-bottom: none; }
+  
+  .big { font-size: 22px; font-weight: 700; margin: 0 0 10px 0; letter-spacing: 0.5px; }
+  .green { color: #27ae60; }
+  .red { color: #c0392b; }
+  
+  .instruction { font-size: 16px; font-weight: 600; margin-top: 5px; text-align: center; padding: 12px; border-radius: 8px; }
+  .give-money { background: #ffeaa7; color: #d35400; border: 1px solid #fdcb6e; }
+  .get-money { background: #dff9fb; color: #0984e3; border: 1px solid #74b9ff; }
+  
+  hr { border: 0; border-top: 1px dashed #bdc3c7; margin: 15px 0; }
+  h3 { color: #2c3e50; font-size: 16px; margin-bottom: 10px; }
+
+  /* ===== Quick Counter UI (With Photos) ===== */
+  .counter-section { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+  
+  .counter-box { 
+    background: #f8f9fa; 
+    border: 2px solid #e9ecef; 
+    border-radius: 12px; 
+    padding: 10px 5px; 
+    text-align: center; 
+    cursor: pointer; 
+    transition: all 0.2s; 
+    position: relative; 
+    user-select: none; 
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+  }
+  
+  .counter-box:active { transform: scale(0.95); }
+  .counter-box.has-count { border-color: #2980b9; background: #e3f2fd; box-shadow: 0 0 0 2px #2980b9; }
+  .counter-section.is-matched .counter-box.has-count { border-color: #1abc9c; background: #e8f8f5; box-shadow: 0 0 0 2px #1abc9c; }
+  
+  .note-img { 
+    width: 100%; 
+    max-width: 70px; 
+    height: 40px; 
+    object-fit: contain;
+    margin-bottom: 5px;
+  }
+  
+  .counter-count { font-size: 20px; font-weight: 800; color: #2980b9; margin: 2px 0; }
+  .counter-section.is-matched .counter-box.has-count .counter-count { color: #16a085; }
+  .counter-sub { font-size: 11px; color: #7f8c8d; font-weight: 600; }
+
+  /* മൈനസ് ബട്ടൺ */
+  .minus-btn { position: absolute; top: -8px; right: -8px; background: #e74c3c; color: white; border: 2px solid white; border-radius: 50%; width: 24px; height: 24px; font-size: 14px; font-weight: bold; display: none; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 10; }
+  .counter-box.has-count .minus-btn { display: flex; }
+
+  /* ===== ലൈവ് അപ്ഡേറ്റ് ഡിസ്പ്ലേ & പ്രൊഫഷണൽ മാച്ച് ബാനർ ===== */
+  .live-status-box { background: #2c3e50; color: white; padding: 15px; border-radius: 12px; margin-top: 15px; box-shadow: 0 4px 10px rgba(44, 62, 80, 0.2); transition: all 0.3s ease; }
+  .live-status-box.matched { background: linear-gradient(135deg, #0e6251 0%, #16a085 100%); box-shadow: 0 8px 20px rgba(22, 160, 133, 0.35); border: 2px solid #a3e4d7; animation: matchPulse 0.45s ease; }
+  @keyframes matchPulse { 0% { transform: scale(0.98); } 60% { transform: scale(1.015); } 100% { transform: scale(1); } }
+
+  .live-row { display: flex; justify-content: space-between; font-size: 15px; margin-bottom: 8px; color: #ecf0f1; }
+  .live-row:last-child { margin-bottom: 0; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 10px; margin-top: 10px; font-size: 18px; font-weight: bold; }
+  .live-val { color: white; font-weight: 600; }
+  .live-diff-red { color: #ff7675; }
+  .live-diff-green { color: #ffffff; background: rgba(255,255,255,0.18); padding: 3px 10px; border-radius: 20px; font-size: 15px; }
+  .live-diff-blue { color: #74b9ff; }
+
+  .matched-banner { display: none; margin-top: 12px; background: rgba(255,255,255,0.16); border-radius: 8px; padding: 8px 12px; font-size: 13px; color: #ffffff; text-align: center; font-weight: 600; }
+  .live-status-box.matched .matched-banner { display: block; }
+
+  /* ===== History Styles ===== */
+  .history-toolbar { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }
+  .history-toolbar select { flex: 1; min-width: 170px; padding: 10px; font-size: 14px; }
+  .clear-history-btn { background: #e74c3c; color: white; border: none; padding: 10px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .clear-history-btn:hover { background: #c0392b; }
+
+  .history-summary { background: #f8f9fa; border: 1px solid #e1e8ed; border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; font-size: 13px; color: #34495e; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+
+  .history-list { display: flex; flex-direction: column; gap: 12px; max-height: 460px; overflow-y: auto; padding-right: 2px; }
+  .history-card { background: #f8f9fa; border: 1px solid #e1e8ed; border-left: 5px solid #2980b9; border-radius: 10px; padding: 14px; position: relative; }
+  .history-card.type-verify { border-left-color: #1abc9c; }
+  .history-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
+  .history-badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: #e3f2fd; color: #2980b9; }
+  .history-card.type-verify .history-badge { background: #e8f8f5; color: #16a085; }
+  .history-time { font-size: 11.5px; color: #7f8c8d; text-align: right; line-height: 1.4; }
+  .history-amounts { font-size: 14px; color: #2c3e50; margin: 6px 0; line-height: 1.5; }
+  .history-status { font-size: 13.5px; font-weight: 700; margin-top: 6px; }
+  .history-del-btn { background: transparent; border: none; color: #e74c3c; font-size: 13px; font-weight: 600; cursor: pointer; padding: 4px 6px; border-radius: 6px; }
+  .history-del-btn:hover { background: #fdedec; }
+  .empty-history { text-align: center; padding: 35px 15px; color: #7f8c8d; font-size: 14px; background: #f8f9fa; border-radius: 10px; }
+
+  /* കസ്റ്റം മോഡൽ (Modal) */
+  .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: center; z-index: 1000; }
+  .modal-box { background: white; padding: 25px; border-radius: 12px; width: 85%; max-width: 350px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.2); animation: popIn 0.3s ease-out; }
+  @keyframes popIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .modal-box h3 { color: #2c3e50; margin-top: 0; }
+  .modal-box p { color: #7f8c8d; font-size: 14px; margin-bottom: 20px; line-height: 1.5; }
+  .modal-buttons { display: flex; flex-direction: column; gap: 10px; }
+  .modal-buttons button { width: 100%; padding: 12px; font-size: 15px; border: none; border-radius: 8px; color: white; cursor: pointer; font-weight: 600; }
+  .btn-yes { background: #1abc9c; }
+  .btn-no { background: #e74c3c; }
+  .btn-cancel { background: #bdc3c7; color: #2c3e50; }
+</style>
+</head>
+<body>
+<div class="container">
+  
+  <!-- ഹെഡർ -->
+  <div class="header">
+    <h1>Paysure</h1>
+    <p>കൃത്യമായ പൈസ കണക്കുകൂട്ടൽ</p>
+    <div class="top-actions">
+      <button class="install-btn" id="installBtn" onclick="installPWA()">📥 Install App</button>
+      <button class="voice-btn" id="voiceBtn" onclick="toggleVoice()">🔊 Voice On</button>
+      <button class="reset-btn" onclick="showResetModal()">🗑️ Reset</button>
+    </div>
+  </div>
+
+  <!-- ടാബുകൾ -->
+  <div class="tabs">
+    <div class="tab active" id="tabBtn1" onclick="switchTab('tab1', this)">1️⃣ ബാക്കി കണക്ക്</div>
+    <div class="tab" id="tabBtn2" onclick="switchTab('tab2', this)">2️⃣ ഒത്തുനോക്കൽ</div>
+    <div class="tab" id="tabBtn3" onclick="switchTab('tab3', this)">3️⃣ ഹിസ്റ്ററി</div>
+  </div>
+
+  <!-- ടാബ് 1: ബാക്കി കണക്കാക്കൽ -->
+  <div id="tab1" class="tab-content active">
+    <label>ബിൽ തുക (₹):</label>
+    <input type="number" id="bill1" placeholder="ഉദാ: 279" min="0" oninput="saveData()">
+
+    <label>നിങ്ങൾ കൊടുത്ത പൈസ (₹):</label>
+    <input type="number" id="paid1" placeholder="ഉദാ: 400" min="0" oninput="saveData()">
+
+    <button class="action-btn" onclick="calcChange()">ബാക്കി കണക്കാക്കുക</button>
+    <div id="result1"></div>
+  </div>
+
+  <!-- ടാബ് 2: കടക്കാരൻ തന്നത് ഒത്തുനോക്കൽ -->
+  <div id="tab2" class="tab-content">
+    <label>ബിൽ തുക (₹):</label>
+    <input type="number" id="bill2" placeholder="ഉദാ: 279" min="0" oninput="saveData(); updateLiveStatus();">
+
+    <label>നിങ്ങൾ കൊടുത്ത പൈസ (₹):</label>
+    <input type="number" id="paid2" placeholder="ഉദാ: 400" min="0" oninput="saveData(); updateLiveStatus();">
+    
+    <hr>
+    
+    <label>കടക്കാരൻ തന്ന ബാക്കി നോട്ടുകൾ / കോയിനുകൾ (ഞെക്കി എണ്ണുക):</label>
+    
+    <div class="counter-section" id="counterSection">
+      <div class="counter-box" id="box500" onclick="addCount('500')">
+        <div class="minus-btn" onclick="removeCount(event, '500')">−</div>
+        <img src="note500.png" alt="₹500" class="note-img" onerror="this.style.display='none'">
+        <div class="counter-count" id="cnt500">0</div>
+        <div class="counter-sub">₹500 നോട്ട്</div>
+      </div>
+      <div class="counter-box" id="box200" onclick="addCount('200')">
+        <div class="minus-btn" onclick="removeCount(event, '200')">−</div>
+        <img src="note200.png" alt="₹200" class="note-img" onerror="this.style.display='none'">
+        <div class="counter-count" id="cnt200">0</div>
+        <div class="counter-sub">₹200 നോട്ട്</div>
+      </div>
+      <div class="counter-box" id="box100" onclick="addCount('100')">
+        <div class="minus-btn" onclick="removeCount(event, '100')">−</div>
+        <img src="note100.png" alt="₹100" class="note-img" onerror="this.style.display='none'">
+        <div class="counter-count" id="cnt100">0</div>
+        <div class="counter-sub">₹100 നോട്ട്</div>
+      </div>
+      <div class="counter-box" id="box50" onclick="addCount('50')">
+        <div class="minus-btn" onclick="removeCount(event, '50')">−</div>
+        <img src="note50.png" alt="₹50" class="note-img" onerror="this.style.display='none'">
+        <div class="counter-count" id="cnt50">0</div>
+        <div class="counter-sub">₹50 നോട്ട്</div>
+      </div>
+      <div class="counter-box" id="box20" onclick="addCount('20')">
+        <div class="minus-btn" onclick="removeCount(event, '20')">−</div>
+        <img src="note20.png" alt="₹20" class="note-img" onerror="this.style.display='none'">
+        <div class="counter-count" id="cnt20">0</div>
+        <div class="counter-sub">₹20 നോട്ട്</div>
+      </div>
+      <div class="counter-box" id="box20coin" onclick="addCount('20coin')">
+        <div class="minus-btn" onclick="removeCount(event, '20coin')">−</div>
+        <img src="coin20.png" alt="₹20 കോയിൻ" class="note-img" onerror="this.style.display='none'">
+        <div class="counter-count" id="cnt20coin">0</div>
+        <div class="counter-sub">₹20 കോയിൻ</div>
+      </div>
+      <div class="counter-box" id="box10" onclick="addCount('10')">
+        <div class="minus-btn" onclick="removeCount(event, '10')">−</div>
+        <img src="note10.png" alt="₹10 നോട്ട്" class="note-img" onerror="this.style.display='none'">
+        <div class="counter-count" id="cnt10">0</div>
+        <div class="counter-sub">₹10 നോട്ട്</div>
+      </div>
+      <div class="counter-box" id="box10coin" onclick="addCount('10coin')">
+        <div class="minus-btn" onclick="removeCount(event, '10coin')">−</div>
+        <img src="coin10.png" alt="₹10 കോയിൻ" class="note-img" onerror="this.style.display='none'">
+        <div class="counter-count" id="cnt10coin">0</div>
+        <div class="counter-sub">₹10 കോയിൻ</div>
+      </div>
+      <div class="counter-box" id="box5" onclick="addCount('5')">
+        <div class="minus-btn" onclick="removeCount(event, '5')">−</div>
+        <img src="coin5.png" alt="₹5" class="note-img" onerror="this.style.display='none'">
+        <div class="counter-count" id="cnt5">0</div>
+        <div class="counter-sub">₹5 കോയിൻ</div>
+      </div>
+      <div class="counter-box" id="box2" onclick="addCount('2')">
+        <div class="minus-btn" onclick="removeCount(event, '2')">−</div>
+        <img src="coin2.png" alt="₹2" class="note-img" onerror="this.style.display='none'">
+        <div class="counter-count" id="cnt2">0</div>
+        <div class="counter-sub">₹2 കോയിൻ</div>
+      </div>
+      <div class="counter-box" id="box1" onclick="addCount('1')">
+        <div class="minus-btn" onclick="removeCount(event, '1')">−</div>
+        <img src="coin1.png" alt="₹1" class="note-img" onerror="this.style.display='none'">
+        <div class="counter-count" id="cnt1">0</div>
+        <div class="counter-sub">₹1 കോയിൻ</div>
+      </div>
+    </div>
+
+    <!-- ലൈവ് അപ്ഡേറ്റ് ഡിസ്പ്ലേ -->
+    <div class="live-status-box" id="liveBox">
+      <div class="live-row">
+        <span>കിട്ടേണ്ട ബാക്കി:</span>
+        <span class="live-val" id="liveExpected">₹0</span>
+      </div>
+      <div class="live-row">
+        <span>നൽകിയത്:</span>
+        <span class="live-val" id="liveGiven">₹0</span>
+      </div>
+      <div class="live-row" id="liveDiffRow">
+        <span>സ്റ്റാറ്റസ്:</span>
+        <span class="live-diff-red" id="liveDiff">വിവരങ്ങൾ നൽകുക</span>
+      </div>
+      <div class="matched-banner" id="matchedBanner">
+        🎯 കിട്ടേണ്ട തുകയും നൽകിയ തുകയും കൃത്യമായി ഒത്തുചേർന്നു! ഹിസ്റ്ററിയിൽ സേവ് ചെയ്യാൻ താഴെ അമർത്തുക.
+      </div>
+    </div>
+
+    <button class="action-btn" id="verifyBtn" onclick="verifyChange()">ബാക്കി ഒത്തുനോക്കുക</button>
+    <div id="result2"></div>
+  </div>
+
+  <!-- ടാബ് 3: ഹിസ്റ്ററി (Year, Month & Timestamp) -->
+  <div id="tab3" class="tab-content">
+    <h3>🕒 സേവ് ചെയ്ത കണക്കുകൾ (വർഷം & മാസം)</h3>
+    <div class="history-toolbar">
+      <select id="monthFilter" onchange="renderHistory()">
+        <option value="all">എല്ലാ മാസങ്ങളും (All Months)</option>
+      </select>
+      <button class="clear-history-btn" onclick="clearAllHistory()">🗑️ ഹിസ്റ്ററി മായ്ക്കുക</button>
+    </div>
+
+    <div class="history-summary" id="historySummary"></div>
+    <div class="history-list" id="historyList"></div>
+  </div>
+</div>
+
+<!-- 1. ആപ്പ് തുറക്കുമ്പോൾ വരുന്ന കൺഫർമേഷൻ മോഡൽ -->
+<div class="modal-overlay" id="restoreModal">
+  <div class="modal-box">
+    <h3>പഴയ കണക്കുകൾ വേണോ?</h3>
+    <p>ഇതിന് മുൻപ് നൽകിയ <strong>ബിൽ തുകയും നോട്ടുകളും</strong> ഇവിടെ ലോഡ് ചെയ്യണോ?</p>
+    <div class="modal-buttons">
+      <button class="btn-yes" onclick="restoreData()">അതെ, ലോഡ് ചെയ്യുക</button>
+      <button class="btn-no" onclick="clearDataAndClose('restoreModal')">ഇല്ല, പുതിയത് തുടങ്ങുക</button>
+    </div>
+  </div>
+</div>
+
+<!-- 2. റീസെറ്റ് ചെയ്യുമ്പോൾ വരുന്ന കൺഫർമേഷൻ മോഡൽ -->
+<div class="modal-overlay" id="resetModal">
+  <div class="modal-box">
+    <h3>റീസെറ്റ് ചെയ്യണോ?</h3>
+    <p>നിലവിലുള്ള കണക്കുകളും നോട്ടുകളുടെ എണ്ണവും മായ്ക്കപ്പെടും (സേവ് ചെയ്ത ഹിസ്റ്ററി നിലനിൽക്കും). ഉറപ്പാണോ?</p>
+    <div class="modal-buttons">
+      <button class="btn-no" onclick="clearDataAndClose('resetModal')">അതെ, റീസെറ്റ് ചെയ്യുക</button>
+      <button class="btn-cancel" onclick="closeModal('resetModal')">വേണ്ട, ക്യാൻസൽ</button>
+    </div>
+  </div>
+</div>
+
+<!-- 3. ടാബ് മാറുമ്പോൾ വരുന്ന ഡാറ്റ കോപ്പി മോഡൽ -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal-box">
+    <h3>വിവരങ്ങൾ കോപ്പി ചെയ്യണോ?</h3>
+    <p>ആദ്യ ടാബിൽ നൽകിയ <strong>ബിൽ തുക</strong>യും <strong>പൈസ</strong>യും ഇവിടെ ഉപയോഗിക്കണോ?</p>
+    <div class="modal-buttons">
+      <button class="btn-yes" onclick="importData()">അതെ</button>
+      <button class="btn-no" onclick="closeModal('confirmModal')">ഇല്ല</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== Touch Sound Feedback (+ / -) & Matched Chime & Speech =====
+let audioCtx = null;
+let voiceEnabled = true;
+let wasMatchedBefore = false;
+
+function getAudioContext() {
+  if (!audioCtx) {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (AudioContextClass) {
+      audioCtx = new AudioContextClass();
+    }
+  }
+  if (audioCtx && audioCtx.state === 'suspended') {
+    audioCtx.resume().catch(() => {});
+  }
+  return audioCtx;
+}
+
+function playTouchSound(type) {
+  const ctx = getAudioContext();
+  if (!ctx) return;
+
+  try {
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+
+    if (type === 'plus') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(680, now);
+      osc.frequency.exponentialRampToValueAtTime(920, now + 0.045);
+      gain.gain.setValueAtTime(0.14, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.06);
+    } else if (type === 'minus') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(420, now);
+      osc.frequency.exponentialRampToValueAtTime(240, now + 0.055);
+      gain.gain.setValueAtTime(0.15, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.07);
+    }
+  } catch (e) {
+    console.log('Sound feedback error:', e);
+  }
+}
+
+function playMatchedChime() {
+  const ctx = getAudioContext();
+  if (!ctx) return;
+
+  try {
+    const now = ctx.currentTime;
+    const notes = [587.33, 880]; // D5 -> A5 pleasant chime
+    notes.forEach((freq, idx) => {
+      const start = now + idx * 0.09;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, start);
+      gain.gain.setValueAtTime(0.001, start);
+      gain.gain.linearRampToValueAtTime(0.16, start + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.24);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + 0.25);
+    });
+  } catch (e) {
+    console.log('Matched chime error:', e);
+  }
+}
+
+function triggerHapticMatched() {
+  try {
+    if ('vibrate' in navigator) {
+      navigator.vibrate([55, 35, 55]);
+    }
+  } catch (e) {}
+}
+
+function speakText(text, pitch = 1.0) {
+  if (!voiceEnabled || !('speechSynthesis' in window)) return;
+  try {
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    const voices = window.speechSynthesis.getVoices();
+    const mlVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('ml'));
+
+    if (mlVoice) {
+      utterance.voice = mlVoice;
+      utterance.lang = mlVoice.lang;
+    } else {
+      utterance.lang = 'ml-IN';
+    }
+    utterance.rate = 1.05;
+    utterance.pitch = pitch;
+    window.speechSynthesis.speak(utterance);
+  } catch (e) {
+    console.log('Speech error:', e);
+  }
+}
+
+function speakDenomination(key, actionType) {
+  const denom = DENOMINATIONS[key];
+  if (!denom) return;
+  const text = actionType === 'plus' ? `${denom.speak}` : `${denom.speak} കുറച്ചു`;
+  speakText(text, actionType === 'plus' ? 1.05 : 0.95);
+}
+
+function toggleVoice() {
+  voiceEnabled = !voiceEnabled;
+  const btn = document.getElementById('voiceBtn');
+  if (voiceEnabled) {
+    btn.innerText = '🔊 Voice On';
+    btn.classList.remove('muted');
+  } else {
+    btn.innerText = '🔇 Voice Off';
+    btn.classList.add('muted');
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+  }
+  saveData();
+}
+
+// ===== PWA Install Logic =====
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('installBtn').style.display = 'flex';
+});
+
+function installPWA() {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(() => {
+      deferredPrompt = null;
+      document.getElementById('installBtn').style.display = 'none';
+    });
+  }
+}
+
+window.addEventListener('appinstalled', () => {
+  document.getElementById('installBtn').style.display = 'none';
+});
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(err => console.log('SW registration failed:', err));
+}
+
+// ===== Data Variables =====
+const DENOMINATIONS = {
+  '500': { value: 500, label: '₹500 നോട്ട്', speak: 'അഞ്ഞൂറ് രൂപ നോട്ട്' },
+  '200': { value: 200, label: '₹200 നോട്ട്', speak: 'ഇരുനൂറ് രൂപ നോട്ട്' },
+  '100': { value: 100, label: '₹100 നോട്ട്', speak: 'നൂറ് രൂപ നോട്ട്' },
+  '50': { value: 50, label: '₹50 നോട്ട്', speak: 'അമ്പത് രൂപ നോട്ട്' },
+  '20': { value: 20, label: '₹20 നോട്ട്', speak: 'ഇരുപത് രൂപ നോട്ട്' },
+  '20coin': { value: 20, label: '₹20 കോയിൻ', speak: 'ഇരുപത് രൂപ കോയിൻ' },
+  '10': { value: 10, label: '₹10 നോട്ട്', speak: 'പത്ത് രൂപ നോട്ട്' },
+  '10coin': { value: 10, label: '₹10 കോയിൻ', speak: 'പത്ത് രൂപ കോയിൻ' },
+  '5': { value: 5, label: '₹5 കോയിൻ', speak: 'അഞ്ച് രൂപ കോയിൻ' },
+  '2': { value: 2, label: '₹2 കോയിൻ', speak: 'രണ്ട് രൂപ കോയിൻ' },
+  '1': { value: 1, label: '₹1 കോയിൻ', speak: 'ഒരു രൂപ കോയിൻ' }
+};
+
+let counts = {
+  '500': 0, '200': 0, '100': 0, '50': 0,
+  '20': 0, '20coin': 0, '10': 0, '10coin': 0,
+  '5': 0, '2': 0, '1': 0
+};
+
+let historyRecords = [];
+
+// ===== History Storage & Timestamp Helpers =====
+function loadHistory() {
+  try {
+    const raw = localStorage.getItem('paysureHistory');
+    historyRecords = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(historyRecords)) historyRecords = [];
+  } catch (e) {
+    historyRecords = [];
+  }
+}
+
+function persistHistory() {
+  localStorage.setItem('paysureHistory', JSON.stringify(historyRecords));
+}
+
+function buildTimestampMeta() {
+  const now = new Date();
+  const year = now.getFullYear();
+  const monthNum = String(now.getMonth() + 1).padStart(2, '0');
+  const dayNum = String(now.getDate()).padStart(2, '0');
+  const monthKey = `${year}-${monthNum}`;
+  const monthLabel = now.toLocaleString('en-US', { month: 'long', year: 'numeric' });
+  const dateText = now.toLocaleDateString('en-IN', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric'
+  });
+  const timeText = now.toLocaleTimeString('en-IN', {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: true
+  });
+
+  return {
+    id: `${now.getTime()}-${Math.random().toString(36).slice(2, 7)}`,
+    isoTimestamp: now.toISOString(),
+    year: year,
+    month: Number(monthNum),
+    day: Number(dayNum),
+    monthKey: monthKey,
+    monthLabel: monthLabel,
+    dateText: dateText,
+    timeText: timeText,
+    fullDateTime: `${dateText} • ${timeText}`
+  };
+}
+
+function addHistoryEntry(entryData) {
+  const meta = buildTimestampMeta();
+  const record = {
+    ...meta,
+    ...entryData
+  };
+  historyRecords.unshift(record);
+  persistHistory();
+  updateMonthFilterOptions();
+  if (document.getElementById('tab3').classList.contains('active')) {
+    renderHistory();
+  }
+}
+
+function deleteHistoryItem(id) {
+  historyRecords = historyRecords.filter(item => item.id !== id);
+  persistHistory();
+  updateMonthFilterOptions();
+  renderHistory();
+}
+
+function clearAllHistory() {
+  if (!historyRecords.length) return;
+  historyRecords = [];
+  persistHistory();
+  updateMonthFilterOptions();
+  renderHistory();
+}
+
+function updateMonthFilterOptions() {
+  const select = document.getElementById('monthFilter');
+  const prevValue = select.value;
+  const map = new Map();
+
+  historyRecords.forEach(item => {
+    if (item.monthKey && !map.has(item.monthKey)) {
+      map.set(item.monthKey, item.monthLabel || item.monthKey);
+    }
+  });
+
+  const sortedKeys = Array.from(map.keys()).sort().reverse();
+  select.innerHTML = '<option value="all">എല്ലാ മാസങ്ങളും (All Months)</option>';
+
+  sortedKeys.forEach(key => {
+    const opt = document.createElement('option');
+    opt.value = key;
+    opt.textContent = `${map.get(key)} (${key})`;
+    select.appendChild(opt);
+  });
+
+  if (prevValue && (prevValue === 'all' || map.has(prevValue))) {
+    select.value = prevValue;
+  } else {
+    select.value = 'all';
+  }
+}
+
+function renderHistory() {
+  const selectedMonth = document.getElementById('monthFilter').value;
+  const listEl = document.getElementById('historyList');
+  const summaryEl = document.getElementById('historySummary');
+
+  const filtered = selectedMonth === 'all'
+    ? historyRecords
+    : historyRecords.filter(item => item.monthKey === selectedMonth);
+
+  const totalBill = filtered.reduce((sum, item) => sum + (Number(item.bill) || 0), 0);
+  const totalPaid = filtered.reduce((sum, item) => sum + (Number(item.paid) || 0), 0);
+
+  summaryEl.innerHTML = `
+    <span><strong>എണ്ണം:</strong> ${filtered.length}</span>
+    <span><strong>ആകെ ബിൽ:</strong> ₹${totalBill}</span>
+    <span><strong>ആകെ കൊടുത്തത്:</strong> ₹${totalPaid}</span>
+  `;
+
+  if (!filtered.length) {
+    listEl.innerHTML = '<div class="empty-history">ഈ മാസത്തിൽ ഹിസ്റ്ററി രേഖകളൊന്നുമില്ല.</div>';
+    return;
+  }
+
+  listEl.innerHTML = filtered.map(item => {
+    const typeClass = item.type === 'verify' ? 'type-verify' : '';
+    const typeLabel = item.type === 'verify' ? 'ബാക്കി ഒത്തുനോക്കൽ' : 'ബാക്കി കണക്കാക്കൽ';
+
+    return `
+      <div class="history-card ${typeClass}">
+        <div class="history-top">
+          <span class="history-badge">${typeLabel}</span>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <div class="history-time">
+              <div><strong>${item.monthLabel || item.monthKey}</strong></div>
+              <div>${item.fullDateTime}</div>
+            </div>
+            <button class="history-del-btn" title="ഡിലീറ്റ്" onclick="deleteHistoryItem('${item.id}')">✕</button>
+          </div>
+        </div>
+        <div class="history-amounts">
+          <strong>ബിൽ:</strong> ₹${item.bill} &nbsp;|&nbsp; <strong>കൊടുത്തത്:</strong> ₹${item.paid}
+          ${item.type === 'verify' ? `<br><strong>കിട്ടേണ്ടത്:</strong> ₹${item.expectedChange} &nbsp;|&nbsp; <strong>തന്നത്:</strong> ₹${item.givenChange}` : ''}
+        </div>
+        <div class="history-status">${item.summaryText}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ===== Auto Save & Restore Logic =====
+function saveData() {
+  const activeTabEl = document.querySelector('.tab.active');
+  const data = {
+    bill1: document.getElementById('bill1').value,
+    paid1: document.getElementById('paid1').value,
+    bill2: document.getElementById('bill2').value,
+    paid2: document.getElementById('paid2').value,
+    counts: counts,
+    voiceEnabled: voiceEnabled,
+    activeTab: activeTabEl ? activeTabEl.id : 'tabBtn1'
+  };
+  localStorage.setItem('paysureData', JSON.stringify(data));
+}
+
+function checkAndShowRestore() {
+  const saved = localStorage.getItem('paysureData');
+  if (saved) {
+    document.getElementById('restoreModal').style.display = 'flex';
+  }
+}
+
+function restoreData() {
+  closeModal('restoreModal');
+  const saved = localStorage.getItem('paysureData');
+  if (!saved) return;
+
+  try {
+    const data = JSON.parse(saved);
+    
+    if (data.bill1) document.getElementById('bill1').value = data.bill1;
+    if (data.paid1) document.getElementById('paid1').value = data.paid1;
+    if (data.bill2) document.getElementById('bill2').value = data.bill2;
+    if (data.paid2) document.getElementById('paid2').value = data.paid2;
+
+    if (typeof data.voiceEnabled === 'boolean' && data.voiceEnabled !== voiceEnabled) {
+      voiceEnabled = !data.voiceEnabled;
+      toggleVoice();
+    }
+
+    if (data.counts) {
+      for (let key in counts) {
+        counts[key] = data.counts[key] || 0;
+        updateCounterUI(key);
+      }
+    }
+
+    if (data.activeTab === 'tabBtn2') {
+      switchTab('tab2', document.getElementById('tabBtn2'), false);
+    } else if (data.activeTab === 'tabBtn3') {
+      switchTab('tab3', document.getElementById('tabBtn3'), false);
+    } else {
+      switchTab('tab1', document.getElementById('tabBtn1'), false);
+      if (data.bill1 && data.paid1) {
+        calcChange(false);
+      }
+    }
+  } catch (e) {
+    console.log("Error restoring data", e);
+  }
+}
+
+function clearDataAndClose(modalId) {
+  localStorage.removeItem('paysureData');
+  wasMatchedBefore = false;
+  
+  document.getElementById('bill1').value = '';
+  document.getElementById('paid1').value = '';
+  document.getElementById('bill2').value = '';
+  document.getElementById('paid2').value = '';
+  document.getElementById('result1').innerHTML = '';
+  document.getElementById('result2').innerHTML = '';
+
+  for (let key in counts) {
+    counts[key] = 0;
+    updateCounterUI(key);
+  }
+  
+  closeModal(modalId);
+  switchTab('tab1', document.getElementById('tabBtn1'), false);
+  updateLiveStatus(true);
+}
+
+function showResetModal() {
+  document.getElementById('resetModal').style.display = 'flex';
+}
+
+function closeModal(id) {
+  document.getElementById(id).style.display = 'none';
+}
+
+window.addEventListener('load', () => {
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.getVoices();
+  }
+  loadHistory();
+  updateMonthFilterOptions();
+  renderHistory();
+  checkAndShowRestore();
+  updateLiveStatus(true);
+});
+
+// ===== Quick Counter Logic =====
+function addCount(key) {
+  counts[key]++;
+  updateCounterUI(key);
+  const isNowMatched = updateLiveStatus(false);
+  if (!isNowMatched) {
+    playTouchSound('plus');
+    speakDenomination(key, 'plus');
+  }
+  saveData();
+}
+
+function removeCount(event, key) {
+  event.stopPropagation(); 
+  if (counts[key] > 0) {
+    counts[key]--;
+    updateCounterUI(key);
+    const isNowMatched = updateLiveStatus(false);
+    if (!isNowMatched) {
+      playTouchSound('minus');
+      speakDenomination(key, 'minus');
+    }
+    saveData();
+  }
+}
+
+function updateCounterUI(key) {
+  document.getElementById('cnt' + key).innerText = counts[key];
+  const box = document.getElementById('box' + key);
+  if (counts[key] > 0) {
+    box.classList.add('has-count');
+  } else {
+    box.classList.remove('has-count');
+  }
+}
+
+function getTotalGiven() {
+  let given = 0;
+  for (let key in counts) {
+    given += DENOMINATIONS[key].value * counts[key];
+  }
+  return given;
+}
+
+// ===== ലൈവ് അപ്ഡേറ്റ് കണക്കുകൂട്ടൽ & പ്രൊഫഷണൽ മാച്ച് ഫീഡ്‌ബാക്ക് =====
+function updateLiveStatus(silent = false) {
+  if (!document.getElementById('tab2').classList.contains('active')) return false;
+
+  const bill2 = parseFloat(document.getElementById('bill2').value);
+  const paid2 = parseFloat(document.getElementById('paid2').value);
+  
+  const expectedEl = document.getElementById('liveExpected');
+  const givenEl = document.getElementById('liveGiven');
+  const diffEl = document.getElementById('liveDiff');
+  const liveBox = document.getElementById('liveBox');
+  const counterSection = document.getElementById('counterSection');
+  const verifyBtn = document.getElementById('verifyBtn');
+
+  const given = getTotalGiven();
+  givenEl.innerText = '₹' + given;
+
+  liveBox.classList.remove('matched');
+  counterSection.classList.remove('is-matched');
+  verifyBtn.classList.remove('matched-ready');
+  verifyBtn.innerText = 'ബാക്കി ഒത്തുനോക്കുക';
+
+  if (isNaN(bill2) || isNaN(paid2)) {
+    wasMatchedBefore = false;
+    expectedEl.innerText = '₹0';
+    diffEl.innerText = 'ബിൽ & പൈസ നൽകുക';
+    diffEl.className = 'live-diff-red';
+    return false;
+  }
+
+  const expected = paid2 - bill2;
+  
+  if (expected < 0) {
+    wasMatchedBefore = false;
+    expectedEl.innerText = '₹0';
+    diffEl.innerText = 'തെറ്റായ തുക';
+    diffEl.className = 'live-diff-red';
+    return false;
+  }
+
+  expectedEl.innerText = '₹' + expected;
+
+  const diff = given - expected;
+
+  if (diff === 0) {
+    diffEl.innerText = '✅ കൃത്യമായി തികഞ്ഞു!';
+    diffEl.className = 'live-diff-green';
+    liveBox.classList.add('matched');
+    counterSection.classList.add('is-matched');
+    verifyBtn.classList.add('matched-ready');
+    verifyBtn.innerText = '✅ കൃത്യമായി തികഞ്ഞു — ഹിസ്റ്ററിയിൽ സേവ് ചെയ്യുക';
+
+    if (!silent && !wasMatchedBefore) {
+      playMatchedChime();
+      triggerHapticMatched();
+      speakText('ബാക്കി കൃത്യമായി തികഞ്ഞു', 1.1);
+    }
+    wasMatchedBefore = true;
+    return true;
+  } else {
+    wasMatchedBefore = false;
+    if (diff < 0) {
+      diffEl.innerText = 'ഇനിയും വേണം: ₹' + Math.abs(diff);
+      diffEl.className = 'live-diff-red';
+    } else {
+      diffEl.innerText = 'കൂടുതലുണ്ട്: ₹' + diff;
+      diffEl.className = 'live-diff-blue';
+    }
+    return false;
+  }
+}
+
+// ===== ടാബ് മാറ്റൽ =====
+function switchTab(tabId, el, promptCopy = true) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  el.classList.add('active');
+
+  saveData();
+
+  if (tabId === 'tab2') {
+    const bill1Val = document.getElementById('bill1').value;
+    const paid1Val = document.getElementById('paid1').value;
+    const bill2Val = document.getElementById('bill2').value;
+    const paid2Val = document.getElementById('paid2').value;
+
+    if (promptCopy && (bill1Val !== '' || paid1Val !== '') && (bill1Val !== bill2Val || paid1Val !== paid2Val)) {
+      document.getElementById('confirmModal').style.display = 'flex';
+    } else {
+      updateLiveStatus(true);
+    }
+  } else if (tabId === 'tab3') {
+    renderHistory();
+  }
+}
+
+function importData() {
+  document.getElementById('bill2').value = document.getElementById('bill1').value;
+  document.getElementById('paid2').value = document.getElementById('paid1').value;
+  closeModal('confirmModal');
+  updateLiveStatus(false);
+  saveData();
+}
+
+// ===== ബാക്കി കണക്കാക്കൽ (ടാബ് 1) =====
+function getBreakdown(amount) {
+  const notes = [500, 200, 100, 50, 20, 10, 5, 2, 1];
+  let remaining = amount;
+  let breakdown = [];
+  for (let note of notes) {
+    if (remaining >= note) {
+      const count = Math.floor(remaining / note);
+      breakdown.push({ note, count });
+      remaining -= count * note;
+    }
+  }
+  return breakdown;
+}
+
+function renderBreakdown(breakdown) {
+  let html = '';
+  breakdown.forEach(item => {
+    html += `<div class="note-item"><span>₹${item.note} × ${item.count}</span><span>₹${item.note * item.count}</span></div>`;
+  });
+  return html;
+}
+
+function calcChange(recordToHistory = true) {
+  const bill = parseFloat(document.getElementById('bill1').value);
+  const paid = parseFloat(document.getElementById('paid1').value);
+  const resultDiv = document.getElementById('result1');
+
+  if (isNaN(bill) || isNaN(paid)) {
+    resultDiv.className = 'result error';
+    resultDiv.innerHTML = '<div class="big red">⚠️ വിവരങ്ങൾ അപൂർണ്ണം</div><p>ദയവായി ബിൽ തുകയും കൊടുത്ത പൈസയും നൽകുക.</p>';
+    return;
+  }
+
+  const change = paid - bill;
+  let html = '';
+  let summaryText = '';
+
+  if (change < 0) {
+    const shortAmount = Math.abs(change);
+    summaryText = `👉 നിങ്ങൾ ₹${shortAmount} കൂടി കൊടുക്കണം`;
+    html += `<div class="instruction give-money">👉 നിങ്ങൾ കടക്കാരന് ₹${shortAmount} കൂടി കൊടുക്കണം!</div>`;
+    html += `<p style="text-align:center; font-size:14px; color:#7f8c8d;">ബിൽ: ₹${bill} | കൊടുത്തത്: ₹${paid}</p>`;
+    html += `<hr><p><strong>കൊടുക്കേണ്ട പൈസ/നോട്ടുകൾ:</strong></p>`;
+    html += renderBreakdown(getBreakdown(shortAmount));
+    resultDiv.className = 'result error';
+  } else if (change === 0) {
+    summaryText = '✅ കൃത്യമായി കൊടുത്തു (ബാക്കി ₹0)';
+    html += `<div class="big green" style="text-align:center;">✅ കൃത്യമായി കൊടുത്തു!</div>`;
+    html += `<p style="text-align:center; color:#7f8c8d;">ബാക്കി ഇല്ല.</p>`;
+    resultDiv.className = 'result success';
+  } else {
+    summaryText = `👉 കടക്കാരൻ ₹${change} തിരികെ തരണം`;
+    html += `<div class="instruction get-money">👉 കടക്കാരൻ നിങ്ങൾക്ക് ₹${change} തിരികെ തരണം!</div>`;
+    html += `<p style="text-align:center; font-size:14px; color:#7f8c8d;">ബിൽ: ₹${bill} | കൊടുത്തത്: ₹${paid}</p>`;
+    html += `<hr><p><strong>തിരികെ വാങ്ങേണ്ട നോട്ടുകൾ:</strong></p>`;
+    html += renderBreakdown(getBreakdown(change));
+    resultDiv.className = 'result success';
+  }
+  resultDiv.innerHTML = html;
+
+  if (recordToHistory) {
+    addHistoryEntry({
+      type: 'calc',
+      bill: bill,
+      paid: paid,
+      change: change,
+      summaryText: summaryText
+    });
+  }
+
+  saveData();
+}
+
+// ===== ഒത്തുനോക്കൽ (ടാബ് 2) =====
+function verifyChange() {
+  const bill = parseFloat(document.getElementById('bill2').value);
+  const paid = parseFloat(document.getElementById('paid2').value);
+  const resultDiv = document.getElementById('result2');
+
+  if (isNaN(bill) || isNaN(paid)) {
+    resultDiv.className = 'result error';
+    resultDiv.innerHTML = '<div class="big red">⚠️ വിവരങ്ങൾ അപൂർണ്ണം</div><p>ദയവായി ബിൽ തുകയും കൊടുത്ത പൈസയും നൽകുക.</p>';
+    return;
+  }
+
+  const expectedChange = paid - bill;
+  if (expectedChange < 0) {
+    resultDiv.className = 'result error';
+    resultDiv.innerHTML = '<div class="big red">❌ തെറ്റായ വിവരം</div><p>നൽകിയ പൈസ ബിൽ തുകയേക്കാൾ കുറവാണ്.</p>';
+    return;
+  }
+
+  let givenChange = 0;
+  let details = '';
+  for (let key in counts) {
+    if (counts[key] > 0) {
+      const subtotal = DENOMINATIONS[key].value * counts[key];
+      givenChange += subtotal;
+      details += `<div class="note-item"><span>${DENOMINATIONS[key].label} × ${counts[key]}</span><span>₹${subtotal}</span></div>`;
+    }
+  }
+
+  let html = `<h3>📋 വിവരങ്ങൾ</h3>`;
+  html += `<div class="note-item"><span>കിട്ടേണ്ട ബാക്കി:</span><span>₹${expectedChange}</span></div>`;
+  html += `<div class="note-item"><span>കടക്കാരൻ തന്നത്:</span><span>₹${givenChange}</span></div>`;
+  if (details) {
+    html += `<hr><p style="font-size:14px;"><strong>നൽകിയ നോട്ടുകൾ / കോയിനുകൾ:</strong></p>`;
+    html += details;
+  }
+
+  html += `<hr>`;
+  const diff = givenChange - expectedChange;
+  let summaryText = '';
+
+  if (diff === 0) {
+    summaryText = `✅ ബാക്കി കൃത്യമാണ് (₹${expectedChange})`;
+    html += `<div class="big green" style="text-align:center;">✅ ബാക്കി കൃത്യമാണ്!</div>`;
+    html += `<p style="text-align:center; color:#27ae60;">കടക്കാരൻ കൃത്യമായി ₹${expectedChange} തന്നിട്ടുണ്ട്.</p>`;
+    resultDiv.className = 'result success';
+    playMatchedChime();
+    triggerHapticMatched();
+  } else if (diff < 0) {
+    summaryText = `👉 ₹${Math.abs(diff)} കുറവാണ്`;
+    html += `<div class="instruction give-money">👉 ₹${Math.abs(diff)} കുറവാണ്!</div>`;
+    html += `<p style="text-align:center; color:#d35400;">കടക്കാരൻ കുറവാണ് തന്നത്. ഇനിയും ₹${Math.abs(diff)} കൂടി ചോദിക്കണം.</p>`;
+    resultDiv.className = 'result error';
+  } else {
+    summaryText = `👉 ₹${Math.abs(diff)} കൂടുതലാണ് (തിരികെ കൊടുക്കണം)`;
+    html += `<div class="instruction get-money">👉 ₹${Math.abs(diff)} കൂടുതലാണ്!</div>`;
+    html += `<p style="text-align:center; color:#0984e3;">കടക്കാരൻ കൂടുതലാണ് തന്നത്. അധികം വന്ന ₹${Math.abs(diff)} തിരികെ കൊടുക്കണം.</p>`;
+    resultDiv.className = 'result error';
+  }
+  resultDiv.innerHTML = html;
+
+  addHistoryEntry({
+    type: 'verify',
+    bill: bill,
+    paid: paid,
+    expectedChange: expectedChange,
+    givenChange: givenChange,
+    diff: diff,
+    summaryText: summaryText
+  });
+
+  saveData();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+{
+  "name": "Paysure - പൈസ കണക്കുകൂട്ടൽ",
+  "short_name": "Paysure",
+  "description": "കൃത്യമായ പൈസ കണക്കുകൂട്ടൽ & ബാക്കി ഒത്തുനോക്കൽ",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#eef2f5",
+  "theme_color": "#2c3e50",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
